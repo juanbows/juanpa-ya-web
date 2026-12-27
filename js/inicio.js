@@ -194,9 +194,9 @@
     const ancho = [...palabra.children].reduce((n, l) => n + l.offsetWidth, 0), cabe = palabra.clientWidth - 8;
     if (ancho > cabe) palabra.style.fontSize = `${parseFloat(getComputedStyle(palabra).fontSize) * cabe / ancho}px`;
   }
-  const entrar = () => [...palabra.children].forEach((l, i) => animar(l, [{ transform: 'translateY(70%) rotate(14deg) scale(.6)', opacity: 0 }, { transform: 'translateY(-10%) rotate(-3deg) scale(1.05)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: i * 45, fill: 'backwards', easing: 'ease-out' }));
+  const entrar = () => [...palabra.children].forEach((l, i) => animar(l, [{ transform: 'translateY(70%) rotate(14deg) scale(.6)', opacity: 0 }, { transform: 'translateY(-10%) rotate(-3deg) scale(1.05)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 340, delay: i * 22, fill: 'backwards', easing: 'ease-out' }));
   escribir('casa!');
-  if (document.fonts) document.fonts.load('60px Shrikhand').then(() => escribir(palabra.textContent)).catch(() => {});
+  if (document.fonts) document.fonts.load('800 60px Rubik').then(() => escribir(palabra.textContent)).catch(() => {});
   // La palabra cambia en bucle. Descansa si no se ve, y se detiene al tocarla.
   const PALABRAS = ['casa!', 'apartamento!', 'finca!', 'hogar!'];
   let turno = 0, detenida = false;
@@ -213,7 +213,7 @@
     turno = (turno + 1) % PALABRAS.length;
     escribir(PALABRAS[turno]);
     entrar();
-  }, 2400);
+  }, 1400);
 
   /* ---------- Movimiento al bajar ---------- */
   $('barrio').innerHTML = G.barrio('#eaf5df', '#fff', 3) + G.barrio('#bfe0a0', '#eaf5df', 7) + G.barrio('#74bc36', '#fff3b8', 0);
