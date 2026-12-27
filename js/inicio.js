@@ -197,11 +197,23 @@
   const entrar = () => [...palabra.children].forEach((l, i) => animar(l, [{ transform: 'translateY(70%) rotate(14deg) scale(.6)', opacity: 0 }, { transform: 'translateY(-10%) rotate(-3deg) scale(1.05)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: i * 45, fill: 'backwards', easing: 'ease-out' }));
   escribir('casa!');
   if (document.fonts) document.fonts.load('60px Shrikhand').then(() => escribir(palabra.textContent)).catch(() => {});
-  if (!calma.matches) {
-    entrar();
-    // Una sola vuelta que termina en "casa!", para no distraer de los botones.
-    ['apartamento!', 'finca!', 'hogar!', 'casa!'].forEach((t, i) => setTimeout(() => { escribir(t); entrar(); }, 1500 + i * 1150));
+  // La palabra cambia en bucle. Descansa si no se ve, y se detiene al tocarla.
+  const PALABRAS = ['casa!', 'apartamento!', 'finca!', 'hogar!'];
+  let turno = 0, detenida = false;
+  const seVe = () => !document.hidden && palabra.getBoundingClientRect().bottom > 0;
+  function alternar() {
+    detenida = !detenida;
+    $('pausa').textContent = detenida ? 'Reanudar el título' : 'Pausar el título';
   }
+  palabra.addEventListener('click', alternar);
+  $('pausa').onclick = alternar;
+  entrar();
+  setInterval(() => {
+    if (detenida || calma.matches || !seVe()) return;
+    turno = (turno + 1) % PALABRAS.length;
+    escribir(PALABRAS[turno]);
+    entrar();
+  }, 2400);
 
   /* ---------- Movimiento al bajar ---------- */
   $('barrio').innerHTML = G.barrio('#eaf5df', '#fff', 3) + G.barrio('#bfe0a0', '#eaf5df', 7) + G.barrio('#74bc36', '#fff3b8', 0);

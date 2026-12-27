@@ -32,6 +32,7 @@ section{scroll-margin-top:12px}
 
 /* Entrada */
 .solo-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pausa:focus-visible{z-index:2;right:var(--margen);top:0;width:auto;height:44px;padding:0 12px;clip-path:none;border:2px solid var(--tinta);border-radius:10px;background:#fff}
 .entrada{position:relative;display:flex;flex-direction:column;min-height:min(calc(100svh - 190px),640px)}
 .saludo{position:relative;z-index:1;margin:auto 0;padding:32px var(--margen) 28px}
 .saludo h1{font:400 clamp(28px,8vw,36px)/1.100 Shrikhand,Rubik,sans-serif;letter-spacing:0;--p:2;isolation:isolate}

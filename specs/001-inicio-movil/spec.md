@@ -14,7 +14,7 @@
 > - La encuesta ya no filtra inmuebles: solo arma el mensaje de WhatsApp, y su botón está ahí y no en
 >   el panel del dueño.
 > - El portafolio tiene filtros propios y a la vista: operación, tipo, zona, precio y habitaciones.
-> - El título lleva letras en capas y el barrio se mueve al bajar.
+> - El título lleva letras en capas y su palabra cambia en bucle; el barrio se mueve al bajar.
 > - El carrito avanza por la barra inferior a medida que se baja.
 
 **Input**: User description: "Página de inicio solo para móvil con datos de ejemplo: entrada animada con el dueño visible, filtro por toques con conteo en vivo, panel del dueño, tarjetas de inmuebles y barra fija de WhatsApp."
