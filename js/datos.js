@@ -1,4 +1,4 @@
-/* Todo lo que aparece aquí es DE EJEMPLO.
+/* Todo lo que aparece aquí es DE EJEMPLO, menos el número de WhatsApp.
    Para poner datos reales, cambia solo este archivo (y las fotos en img/).
    Cuando todo sea real y esté confirmado, pon `ejemplo: false`. */
 window.DATOS = {
@@ -14,7 +14,7 @@ window.DATOS = {
       { titulo: 'Asesoría', texto: 'Te digo si el precio es justo, qué revisar y qué gastos vienen después.' },
       { titulo: 'Acompañamiento', texto: 'Voy contigo a las visitas, al banco y a la notaría, hasta que recibas las llaves.' }
     ],
-    whatsapp: '' // Solo números con indicativo. Ejemplo de formato: 57 + celular
+    whatsapp: '573208410950' // Número real. Solo dígitos, con el 57 de Colombia adelante
   },
 
   zonas: [
