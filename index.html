@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juan Pa’ Ya inmobiliaria</title>
+<meta name="claude:search" content="Página de inicio para celular de una inmobiliaria con datos de ejemplo. El logo es la escena de entrada, con un carro que recorre un arco rojo y un barrio que se mueve al bajar. La persona conoce al asesor, responde una encuesta corta que arma su mensaje de WhatsApp y filtra el portafolio de casas, apartamentos y fincas.">
+<meta name="description" content="Te ayudo a encontrar vivienda con asesoría y acompañamiento de principio a fin.">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<p class="aviso" data-ejemplo hidden>Versión de prueba con datos de ejemplo</p>
+
+<main>
+  <section class="entrada">
+    <svg id="escena" viewBox="0 8 390 376" role="img" aria-labelledby="escena-t">
+      <title id="escena-t">El asesor dentro de la casa del logo de Juan Pa’ Ya, con un carro sobre el arco rojo</title>
+      <clipPath id="suelo"><path d="M0 0h390v327q-195-114-390 0z"/></clipPath>
+      <clipPath id="casa"><path d="M75 151 196 66l121 85v141q-121-44-242 0z"/></clipPath>
+      <g clip-path="url(#suelo)"><path fill="#eaf5df" d="M0 236q60-58 130-30h150q60-34 110 22v110H0z"/>
+      <path fill="#d3eabd" d="M0 282q40-40 90-22h220q44-20 80 16v60H0z"/></g>
+      <g class="arboles">
+        <path fill="#8a5a3a" d="M36 246h6v66h-6zM350 236h7v72h-7z"/>
+        <ellipse cx="39" cy="236" rx="22" ry="30" fill="#589527"/><ellipse cx="34" cy="230" rx="15" ry="22" fill="#74bc36"/>
+        <ellipse cx="353" cy="224" rx="25" ry="34" fill="#589527"/><ellipse cx="347" cy="217" rx="17" ry="25" fill="#74bc36"/>
+      </g>
+      <g class="humo" fill="#e4e8df"><circle cx="291" cy="26" r="7"/><circle cx="291" cy="26" r="7"/><circle cx="291" cy="26" r="7"/></g>
+      <g id="foto-casa" clip-path="url(#casa)"><image id="foto-escena" x="75" y="64" width="242" height="232" preserveAspectRatio="xMidYMin slice"/></g>
+      <path id="techo" fill="#74bc36" fill-rule="evenodd" d="M195 14 17 190.500 196 67l179 124.500L306 124V54l-32.500-31.500-1 68zM195.500 28v27.500L82 137z"/>
+      <path id="arco" fill="#ec3237" d="M-6 330q201-124 402 0-201-90-402 0z"/>
+      <g id="carro" transform="translate(291.500 282.300) rotate(16.500)">
+        <path fill="#fff" stroke="#3f7a14" stroke-width="2.200" stroke-linejoin="round" d="M-33-7c-3-12 0-24 6-26 13-4 29-4 38 4l9 8c10 1 15 6 14 14z"/>
+        <path fill="#cfeaf4" stroke="#3f7a14" stroke-width="1.600" stroke-linejoin="round" d="M-6-30c8-1 13 2 20 10l-17 2zM-12-30l3 12-19 1c0-8 1-12 4-13z"/>
+        <path fill="#ec3237" d="M-34-16h4v5h-4z"/><path fill="#ffd34d" d="M30-16h4v5h-4z"/>
+        <g class="rueda" transform="translate(-19 -7)"><circle r="7" fill="#2b2b2b"/><path stroke="#fff" stroke-width="2" d="M-4 0h8M0-4v8"/></g>
+        <g class="rueda" transform="translate(19 -7)"><circle r="7" fill="#2b2b2b"/><path stroke="#fff" stroke-width="2" d="M-4 0h8M0-4v8"/></g>
+      </g>
+      <image href="img/letras-logo.webp" x="58" y="291" width="274" height="92"/>
+    </svg>
+    <div class="saludo" id="saludo">
+      <h1>
+        <span class="solo-voz">¡Vamos por tu casa!</span>
+        <span class="frase relieve" data-t="¡Vamos por tu" aria-hidden="true">¡Vamos por tu</span>
+        <span class="palabra" id="palabra" aria-hidden="true">casa!</span>
+      </h1>
+      <div class="acciones">
+        <a class="empuja principal" href="#busca"><span>Cuéntame<br>qué buscas</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
+        <a class="empuja blanca" href="#conoce"><img data-foto alt="" width="42" height="42">Conóceme</a>
+      </div>
+    </div>
+    <div class="barrio" id="barrio" aria-hidden="true"></div>
+  </section>
+
+  <section class="conoce" id="conoce" aria-labelledby="conoce-t">
+    <div class="campo">
+      <h2 id="conoce-t">No vas a hablar con un portal. Vas a hablar conmigo.</h2>
+      <div class="retrato">
+        <figure>
+          <img id="foto-panel" alt="" width="400" height="500">
+          <figcaption data-ejemplo hidden>Foto de ejemplo</figcaption>
+        </figure>
+        <div>
+          <p class="nombre" data-dueno="nombre"></p>
+          <p data-dueno="cargo"></p>
+          <p class="cifra" id="exp-cifra"></p>
+          <p id="exp-texto"></p>
+        </div>
+      </div>
+      <dl id="servicios"></dl>
+    </div>
+  </section>
+
+  <section class="busca" id="busca" aria-labelledby="busca-t">
+    <div class="titulo">
+      <h2 id="busca-t">Cuéntame qué buscas</h2>
+      <svg id="ventana" viewBox="0 0 46 46" role="img" aria-label=""><path/><path/><path/><path/></svg>
+    </div>
+    <p class="apoyo">Responde con toques y te armo el mensaje.</p>
+    <div id="charla"></div>
+    <div class="borrador" id="borrador">
+      <p class="para">Si me escribes ahora, me llega esto:</p>
+      <p class="texto" id="mensaje" aria-live="polite"></p>
+      <a class="empuja principal" id="enviar" data-whatsapp target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.200 18.900z"/><path d="M9 9.500c.5 3 2.500 5 5.500 5.500"/></svg>Hablemos por WhatsApp</a>
+    </div>
+  </section>
+
+  <section class="portafolio" id="portafolio" aria-labelledby="portafolio-t">
+    <h2 id="portafolio-t">Portafolio disponible</h2>
+    <p class="apoyo">Marca lo que te interesa y mira qué hay.</p>
+    <div id="filtros"></div>
+    <div class="cuenta" id="resultados" tabindex="-1">
+      <p role="status"><strong id="total"></strong> <span id="total-texto"></span></p>
+      <button type="button" class="todo" id="borrar">Borrar filtros</button>
+    </div>
+    <div id="tarjetas" class="tarjetas" tabindex="0" role="group" aria-label="Inmuebles, desliza para ver más"></div>
+    <div id="paso" class="paso">
+      <button type="button" id="antes" aria-label="Inmueble anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <p id="posicion"></p>
+      <button type="button" id="despues" aria-label="Inmueble siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div id="vacio" class="vacio" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <svg viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path fill="#ec3237" d="M0 40Q195-32 390 40 195-8 0 40z"/></svg>
+  <img src="img/letras-logo.webp" width="560" height="188" alt="¡Juan Pa’ Ya! Negocios chanconchan, agente comercial" loading="lazy">
+  <p data-ejemplo hidden>Esta es una versión de prueba. Los datos del asesor y los inmuebles no son reales.</p>
+</footer>
+
+<nav class="barra" aria-label="Contacto y portafolio">
+  <div class="via" aria-hidden="true">
+    <svg class="puente" viewBox="0 0 390 24" preserveAspectRatio="none"><path fill="#fff" d="M0 21Q195-7 390 21v3H0z"/><path fill="none" stroke="#ec3237" stroke-width="5" vector-effect="non-scaling-stroke" d="M0 21Q195-7 390 21"/></svg>
+    <svg class="meta" viewBox="0 0 24 23"><path fill="#74bc36" stroke="#fff" stroke-width="1.500" d="M12 1 1.500 11H4v11h16V11h2.500z"/><path fill="#fff" d="M8 11h3.500v3.500H8zm4.500 0H16v3.500h-3.500zM8 15.500h3.500V19H8zm4.500 0H16V19h-3.500z"/></svg>
+    <svg id="carrito" viewBox="-38 -38 76 40"></svg>
+  </div>
+  <a class="boton verde" data-whatsapp target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.200 18.900z"/><path d="M9 9.500c.5 3 2.500 5 5.500 5.500"/></svg>WhatsApp</a>
+  <button class="boton claro" id="ver" type="button"><span id="n-barra"></span> <span id="n-texto"></span></button>
+</nav>
+
+<noscript><p class="aviso">Activa JavaScript para ver los inmuebles y filtrar.</p></noscript>
+<script src="js/datos.js"></script>
+<script src="js/filtros.js"></script>
+<script src="js/ilustraciones.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

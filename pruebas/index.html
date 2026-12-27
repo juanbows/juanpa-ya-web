@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Pruebas de encuesta y portafolio</title>
+<style>body{font:16px/1.5 system-ui;margin:20px}.mal{color:#b00}</style>
+</head>
+<body>
+<h1 id="resumen">Las pruebas no terminaron</h1>
+<ul id="lista"></ul>
+<script src="../js/datos.js"></script>
+<script src="../js/filtros.js"></script>
+<script>
+{
+  const D = window.DATOS, E = window.Encuesta, P = window.Portafolio;
+  let bien = 0, mal = 0;
+  const igual = (a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error(`${x} no es ${y}`); };
+  const prueba = (nombre, fn) => {
+    const li = document.createElement('li');
+    try { fn(); bien++; li.textContent = `Bien: ${nombre}`; }
+    catch (e) { mal++; li.className = 'mal'; li.textContent = `Falla: ${nombre}. ${e.message}`; }
+    document.getElementById('lista').append(li);
+  };
+  const hola = `Hola, ${D.dueno.nombre}. `;
+  const responde = (...pares) => pares.reduce((r, [c, v]) => E.responder(r, c, v, D), {});
+  const marca = (...pares) => pares.reduce((f, [c, v]) => P.marcar(f, c, v, D), {});
+  const grupos = lista => lista.reduce((todo, id) => todo.concat(todo.map(g => [...g, id])), [[]]);
+
+  // Todas las combinaciones posibles de filtros, incluidas las de varias marcas.
+  const todas = [];
+  const ids = (c, f = {}) => P.opciones(c, f, D).map(o => o.id);
+  for (const o of [[], ['comprar'], ['arrendar']])
+    for (const t of grupos(ids('tipo')))
+      for (const z of grupos(ids('zona')))
+        for (const r of [[], ...(o.length ? ids('presupuesto', { operacion: o }).map(x => [x]) : [])])
+          for (const h of [[], ...ids('habitaciones').map(x => [x])])
+            todas.push(P.limpiar({ operacion: o, tipo: t, zona: z, presupuesto: r, habitaciones: h }, D));
+
+  prueba('encuesta sin respuestas', () => igual(E.mensaje({}, D), hola + 'Quiero que me ayudes a encontrar vivienda.'));
+  prueba('encuesta completa', () => igual(E.mensaje({ operacion: 'arrendar', para: 'familia', zona: 'norte', presupuesto: 'a2' }, D),
+    hola + 'Quiero arrendar vivienda para mi familia en la zona Norte. Mi presupuesto es 1,5 a 3 millones al mes. ¿Me ayudas?'));
+  prueba('encuesta a medias', () => igual(E.mensaje({ zona: 'sur' }, D), hola + 'Quiero encontrar vivienda en la zona Sur. ¿Me ayudas?'));
+  prueba('cada respuesta aparece en el mensaje', () => {
+    const r = responde(['operacion', 'comprar'], ['para', 'inversion'], ['zona', 'centro'], ['presupuesto', 'c1']);
+    igual(E.partes(r, D).filter(p => p.clave).map(p => p.clave), E.CLAVES);
+  });
+  prueba('cambiar de comprar a arrendar borra lo que no aplica', () =>
+    igual(responde(['operacion', 'comprar'], ['para', 'inversion'], ['zona', 'sur'], ['presupuesto', 'c1'], ['operacion', 'arrendar']), { operacion: 'arrendar', zona: 'sur' }));
+  prueba('la encuesta ignora valores desconocidos', () => {
+    for (const x of [null, undefined, 5, 'x', [], { operacion: 'robar', zona: '<b>' }, { presupuesto: 'c1' }]) igual(E.limpiar(x, D), {});
+  });
+
+  prueba('sin filtros sale todo el portafolio', () => igual(P.contar({}, D), D.inmuebles.length));
+  prueba(`las ${todas.length} combinaciones de filtros cumplen cada marca`, () => {
+    for (const f of todas) {
+      const r = f.presupuesto && D.presupuestos[f.operacion[0]].find(o => o.id === f.presupuesto[0]);
+      const salen = new Set(P.filtrar(f, D).map(i => i.id));
+      for (const i of D.inmuebles) {
+        const falla = (f.operacion && f.operacion[0] !== i.operacion) || (f.tipo && f.tipo.indexOf(i.tipo) < 0) || (f.zona && f.zona.indexOf(i.zona) < 0)
+          || (r && (i.precio < r.min || i.precio >= r.max)) || (f.habitaciones && i.habitaciones < +f.habitaciones[0]);
+        if (salen.has(i.id) === Boolean(falla)) throw new Error(`${i.id} con ${JSON.stringify(f)}`);
+      }
+    }
+  });
+  prueba('marcar dos zonas suma ambas', () =>
+    igual(P.contar(marca(['zona', 'norte'], ['zona', 'sur']), D), P.contar(marca(['zona', 'norte']), D) + P.contar(marca(['zona', 'sur']), D)));
+  prueba('marcar dos veces desmarca', () => igual(marca(['zona', 'norte'], ['zona', 'norte']), {}));
+  prueba('comprar reemplaza a arrendar y borra el precio', () => igual(marca(['operacion', 'arrendar'], ['presupuesto', 'a1'], ['operacion', 'comprar']), { operacion: ['comprar'] }));
+  prueba('los precios reparten todo sin repetir', () => {
+    for (const o of ['comprar', 'arrendar'])
+      igual(D.presupuestos[o].reduce((n, r) => n + P.contar({ operacion: [o], presupuesto: [r.id] }, D), 0), P.contar({ operacion: [o] }, D));
+  });
+  prueba('un precio en el límite cae en un solo rango', () => {
+    const uno = { ...D, inmuebles: [{ ...D.inmuebles[0], precio: 250e6 }] };
+    igual(D.presupuestos.comprar.map(r => P.contar({ operacion: ['comprar'], presupuesto: [r.id] }, uno)), [0, 1, 0]);
+  });
+  prueba('el portafolio ignora valores desconocidos', () => {
+    for (const x of [null, undefined, 5, 'x', [], { zona: 'norte' }, { tipo: ['castillo'] }, { presupuesto: ['c1'] }]) igual(P.limpiar(x, D), {});
+  });
+  prueba('las salidas cumplen el número que prometen', () => {
+    for (const f of todas) if (!P.contar(f, D)) for (const s of P.salidas(f, D)) igual(P.contar(P.quitar(f, s.clave, D), D), s.total);
+  });
+  prueba('mensaje cuando no hay resultados', () => igual(P.mensajeVacio({ operacion: ['comprar'], tipo: ['casa', 'finca'], zona: ['sur'], presupuesto: ['c3'], habitaciones: ['4'] }, D),
+    hola + 'No encontré en el portafolio lo que busco: comprar, casa o finca, zona Sur, más de 450 millones, 4 o más habitaciones. ¿Me ayudas a buscarlo?'));
+  prueba('mensaje de un inmueble lleva su código', () => { if (!P.mensajeInmueble(D.inmuebles[0], D).includes(D.inmuebles[0].id)) throw new Error('falta'); });
+  prueba('enlace con y sin número', () => {
+    igual(enlaceWhatsApp('¿a & b?', { dueno: { whatsapp: '' } }), 'https://wa.me/?text=%C2%BFa%20%26%20b%3F');
+    igual(enlaceWhatsApp('a', { dueno: { whatsapp: '57 300-000' } }), 'https://wa.me/57300000?text=a');
+  });
+  prueba('precios con puntos de miles', () => igual([P.precio({ precio: 420e6 }), P.precio({ precio: 1.25e6 })], ['$420.000.000', '$1.250.000']));
+  prueba('los inmuebles son coherentes', () => {
+    igual(new Set(D.inmuebles.map(i => i.id)).size, D.inmuebles.length);
+    for (const i of D.inmuebles) {
+      if (!D.zonas.some(z => z.id === i.zona) || !D.presupuestos[i.operacion] || !ids('tipo').includes(i.tipo)) throw new Error(i.id);
+      for (const p of i.para) if (!E.opciones('para', { operacion: i.operacion }, D).some(o => o.id === p)) throw new Error(`${i.id}: ${p}`);
+      if (![i.precio, i.area, i.habitaciones, i.banos].every(n => n > 0)) throw new Error(i.id);
+    }
+  });
+  document.getElementById('resumen').textContent = mal ? `Fallaron ${mal} de ${bien + mal} pruebas` : `Las ${bien} pruebas pasaron`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+<defs><linearGradient id="f" x1="0" x2="1" y2="1"><stop stop-color="#fdf3d8"/><stop offset="1" stop-color="#d9edc4"/></linearGradient><clipPath id="c"><path d="M132 176c0-62 28-92 68-92s68 30 68 92c0 58-30 100-68 100s-68-42-68-100Z"/></clipPath></defs>
+<path fill="url(#f)" d="M0 0h400v500H0z"/>
+<path fill="#fff" opacity=".75" d="M22 150h42v42H22zm50 0h42v42H72zm-50 50h42v42H22zm50 0h42v42H72z"/>
+<path fill="#9fca78" d="M330 330c-30-60-10-120 22-150 20 40 24 100 6 150ZM352 330c0-50 20-84 60-96 0 44-14 80-44 96Z"/>
+<path fill="#2b2b2b" d="M36 500c0-104 38-158 112-178l52-14 52 14c74 20 112 74 112 178Z"/>
+<path fill="#1d1d1d" d="M252 322c74 20 112 74 112 178H262c14-60 10-120-10-178Z"/>
+<path fill="#fff" d="m152 320 48 74 48-74-20-14h-56Z"/><path fill="#e3e8de" d="m200 394 48-74-20-14-28 44Z"/>
+<path fill="#74bc36" d="m152 316-24 16 44 82 28-20Zm96 0 24 16-44 82-28-20Z"/>
+<path fill="#b97a50" d="M168 240h64v78c-10 22-54 22-64 0Z"/><path fill="#9c623d" d="M168 268c20 18 44 18 64 0v22c-20 16-44 16-64 0Z"/>
+<circle cx="130" cy="186" r="15" fill="#c98a5e"/><circle cx="270" cy="186" r="15" fill="#b0714a"/>
+<path fill="#d0936a" d="M132 176c0-62 28-92 68-92s68 30 68 92c0 58-30 100-68 100s-68-42-68-100Z"/>
+<g clip-path="url(#c)"><path fill="#bd7e55" d="M226 80h60v210h-86c40-30 50-120 26-210Z"/><path fill="#33241c" d="M126 196c10 6 14 22 22 32 14-10 90-10 104 0 8-10 12-26 22-32v90H126Z"/></g>
+<path fill="#d0936a" d="M168 236c10-10 54-10 64 0 0 24-64 24-64 0Z"/>
+<path fill="#fff" d="M174 234h52c-4 20-48 20-52 0Z"/>
+<path fill="#33241c" d="M124 176c-12-64 20-112 78-112 56 0 86 40 74 112l-10-2c0-26-8-40-22-50-34 10-70 8-92-6-12 12-18 28-18 56Z"/>
+<path fill="none" stroke="#33241c" stroke-width="7" stroke-linecap="round" d="M156 162c8-7 20-7 28-1m32 1c8-6 20-6 28 1"/>
+<circle cx="171" cy="183" r="6.500" fill="#2b1c15"/><circle cx="229" cy="183" r="6.500" fill="#2b1c15"/>
+<path fill="none" stroke="#a5683f" stroke-width="5" stroke-linecap="round" d="M202 182c4 14 8 22 0 27-4 2-8 1-11-1"/>
+</svg>
