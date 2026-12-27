@@ -96,16 +96,15 @@ figcaption,.sello{position:absolute;left:8px;bottom:8px;background:#fff;color:va
 
 /* Portafolio */
 .portafolio{padding:64px 0 0}
-.portafolio>h2,.portafolio>.apoyo,#filtros,.cuenta{padding:0 var(--margen)}
-.grupo{margin-bottom:16px}
-.grupo h3{margin:0 0 8px;font-size:16px;font-weight:600}
-.fichas{display:flex;flex-wrap:wrap;gap:8px}
-.ficha{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--linea);border-radius:12px;background:#fff;transition:transform .15s,background-color .15s,border-color .15s}
-.ficha:active{transform:scale(.95)}
-.ficha span{color:var(--suave);font-size:14px;font-variant-numeric:tabular-nums}
-.ficha[aria-pressed=true]{background:var(--verde);border-color:var(--verde);font-weight:600}
-.ficha[aria-pressed=true] span{color:var(--tinta)}
-.grupo p{color:var(--suave)}
+.portafolio>h2,.filtros,.cuenta{padding:0 var(--margen)}
+.filtros{margin-top:20px}
+.pestanas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#eef1ea}
+.pestanas button{min-height:46px;border:0;border-radius:11px;background:none;font-weight:600;transition:background-color .2s}
+.pestanas [aria-pressed=true]{background:var(--verde)}
+.listas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:18px}
+.listas label{font-size:15px;font-weight:600}
+.listas select{display:block;width:100%;height:50px;margin-top:6px;padding:0 30px 0 12px;border:1.500px solid #a9b0a2;border-radius:12px;font:400 16px Rubik,system-ui,sans-serif;color:inherit;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b2b2b' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center/20px}
+.listas .puesto{border-color:var(--verde-hondo);background-color:var(--verde-claro);font-weight:600}
 .cuenta{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;margin-top:22px;outline:0;scroll-margin-top:12px}
 .cuenta p{display:flex;align-items:center;gap:10px;line-height:1.200}
 #total{display:inline-block;font-size:52px;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}

@@ -47,75 +47,62 @@ window.Encuesta = (() => {
 })();
 
 window.Portafolio = (() => {
-  // `varias`: se pueden marcar varias a la vez y basta con cumplir una.
-  const GRUPOS = [
-    { clave: 'operacion', nombre: 'Quiero' },
-    { clave: 'tipo', nombre: 'Tipo', varias: true },
-    { clave: 'zona', nombre: 'Zona', varias: true },
-    { clave: 'presupuesto', nombre: 'Precio' },
-    { clave: 'habitaciones', nombre: 'Habitaciones' }
+  // `operacion` siempre tiene valor; los demás filtros son opcionales.
+  const OPERACIONES = [{ id: 'comprar', nombre: 'Comprar' }, { id: 'arrendar', nombre: 'Arrendar' }];
+  const LISTAS = [
+    { clave: 'tipo', nombre: 'Tipo', todos: 'Todos' },
+    { clave: 'zona', nombre: 'Zona', todos: 'Todas' },
+    { clave: 'presupuesto', nombre: 'Precio', todos: 'Cualquiera' },
+    { clave: 'habitaciones', nombre: 'Habitaciones', todos: 'Cualquiera' }
   ];
   const TIPOS = [{ id: 'casa', nombre: 'Casa' }, { id: 'apartamento', nombre: 'Apartamento' }, { id: 'finca', nombre: 'Finca' }];
   const HABITACIONES = [2, 3, 4].map(n => ({ id: String(n), nombre: `${n} o más`, min: n }));
 
   function opciones(clave, f, datos) {
-    if (clave === 'operacion') return [{ id: 'comprar', nombre: 'Comprar' }, { id: 'arrendar', nombre: 'Arrendar' }];
+    if (clave === 'operacion') return OPERACIONES;
     if (clave === 'tipo') return TIPOS;
     if (clave === 'zona') return datos.zonas;
     if (clave === 'habitaciones') return HABITACIONES;
-    return (f.operacion && datos.presupuestos[f.operacion[0]]) || [];
+    return datos.presupuestos[f.operacion];
   }
+  const elegida = (clave, f, datos) => opciones(clave, f, datos).find(o => o.id === f[clave]);
 
-  // Cada filtro es una lista de identificadores; los vacíos se quitan.
+  // Descarta lo desconocido y el precio que ya no corresponde.
   function limpiar(f, datos) {
-    const limpio = {};
-    for (const { clave, varias } of GRUPOS) {
-      const pedidos = f && Array.isArray(f[clave]) ? f[clave] : [];
-      const validos = opciones(clave, limpio, datos).map(o => o.id).filter(id => pedidos.includes(id));
-      if (validos.length) limpio[clave] = varias ? validos : validos.slice(0, 1);
-    }
+    const limpio = { operacion: f && f.operacion === 'arrendar' ? 'arrendar' : 'comprar' };
+    for (const { clave } of LISTAS) if (f && opciones(clave, limpio, datos).some(o => o.id === f[clave])) limpio[clave] = f[clave];
     return limpio;
   }
-  function marcar(f, clave, id, datos) {
-    const antes = f[clave] || [], { varias } = GRUPOS.find(g => g.clave === clave);
-    const ahora = antes.includes(id) ? antes.filter(x => x !== id) : varias ? [...antes, id] : [id];
-    return limpiar({ ...f, [clave]: ahora }, datos);
-  }
-  const quitar = (f, clave, datos) => limpiar({ ...f, [clave]: [] }, datos);
+  const elegir = (f, clave, id, datos) => limpiar({ ...f, [clave]: id }, datos);
 
   function filtrar(f, datos) {
-    const rango = f.presupuesto && opciones('presupuesto', f, datos).find(o => o.id === f.presupuesto[0]);
-    const minimo = f.habitaciones ? Number(f.habitaciones[0]) : 0;
+    const rango = elegida('presupuesto', f, datos), minimo = elegida('habitaciones', f, datos);
     return datos.inmuebles.filter(i =>
-      (!f.operacion || f.operacion.includes(i.operacion)) &&
-      (!f.tipo || f.tipo.includes(i.tipo)) &&
-      (!f.zona || f.zona.includes(i.zona)) &&
+      i.operacion === f.operacion &&
+      (!f.tipo || i.tipo === f.tipo) &&
+      (!f.zona || i.zona === f.zona) &&
       (!rango || (i.precio >= rango.min && i.precio < rango.max)) &&
-      i.habitaciones >= minimo);
+      (!minimo || i.habitaciones >= minimo.min));
   }
   const contar = (f, datos) => filtrar(f, datos).length;
-  // Cuántos habría con solo esta opción en su grupo.
-  const contarOpcion = (f, clave, id, datos) => contar(limpiar({ ...f, [clave]: [id] }, datos), datos);
 
-  // Qué grupo conviene quitar cuando no hay resultados.
-  const salidas = (f, datos) => GRUPOS.filter(g => f[g.clave])
-    .map(g => ({ ...g, total: contar(quitar(f, g.clave, datos), datos) }))
+  // Qué filtro conviene quitar cuando no hay resultados.
+  const salidas = (f, datos) => LISTAS.filter(l => f[l.clave])
+    .map(l => ({ clave: l.clave, nombre: elegida(l.clave, f, datos).nombre + (l.clave === 'habitaciones' ? ' habitaciones' : ''), total: contar(elegir(f, l.clave, '', datos), datos) }))
     .filter(s => s.total > 0).sort((a, b) => b.total - a.total);
 
-  const nombres = (f, clave, datos) => opciones(clave, f, datos).filter(o => (f[clave] || []).includes(o.id)).map(o => o.nombre);
   function mensajeVacio(f, datos) {
-    const lista = [];
-    if (f.operacion) lista.push(nombres(f, 'operacion', datos)[0].toLowerCase());
-    if (f.tipo) lista.push(nombres(f, 'tipo', datos).join(' o ').toLowerCase());
-    if (f.zona) lista.push(`zona ${nombres(f, 'zona', datos).join(' o ')}`);
-    if (f.presupuesto) lista.push(nombres(f, 'presupuesto', datos)[0].toLowerCase());
-    if (f.habitaciones) lista.push(`${f.habitaciones[0]} o más habitaciones`);
+    const de = c => elegida(c, f, datos), lista = [f.operacion];
+    if (de('tipo')) lista.push(de('tipo').nombre.toLowerCase());
+    if (de('zona')) lista.push(`zona ${de('zona').nombre}`);
+    if (de('presupuesto')) lista.push(de('presupuesto').nombre.toLowerCase());
+    if (de('habitaciones')) lista.push(`${de('habitaciones').nombre} habitaciones`);
     return `Hola, ${datos.dueno.nombre}. No encontré en el portafolio lo que busco: ${lista.join(', ')}. ¿Me ayudas a buscarlo?`;
   }
   const mensajeInmueble = (i, datos) =>
     `Hola, ${datos.dueno.nombre}. Me interesa "${i.titulo}" en la zona ${datos.zonas.find(z => z.id === i.zona).nombre} (código ${i.id}). ¿Me cuentas más?`;
   const precio = i => '$' + String(Math.round(i.precio)).replace(/\B(?=(\d{3})+$)/g, '.');
-  return { GRUPOS, opciones, limpiar, marcar, quitar, filtrar, contar, contarOpcion, salidas, nombres, mensajeVacio, mensajeInmueble, precio };
+  return { LISTAS, opciones, limpiar, elegir, filtrar, contar, salidas, mensajeVacio, mensajeInmueble, precio };
 })();
 
 window.enlaceWhatsApp = (texto, datos) =>

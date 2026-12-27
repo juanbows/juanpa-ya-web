@@ -11,7 +11,7 @@
 
   /* ---------- Lo marcado se conserva durante la visita ---------- */
   const LLAVE = 'juanpaya-visita';
-  let respuestas = {}, saltadas = [], editando = null, filtros = {};
+  let respuestas = {}, saltadas = [], editando = null, filtros = P.limpiar({}, D);
   try {
     const g = JSON.parse(sessionStorage.getItem(LLAVE)) || {};
     respuestas = E.limpiar(g.respuestas, D);
@@ -95,7 +95,7 @@
     if (!actual()) animar($('enviar'), [{ transform: 'none' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 420, delay: 700, iterations: 2 });
   });
 
-  /* ---------- Portafolio: filtros a la vista ---------- */
+  /* ---------- Portafolio: pestañas y listas ---------- */
   const orden = new Map(D.inmuebles.map((i, n) => [i.id, n]));
   const IDEAL = { pareja: 'pareja', familia: 'familia', mascota: 'mascotas', inversion: 'inversión' };
 
@@ -114,17 +114,17 @@
 
   let anterior = null;
   function pintarPortafolio() {
-    $('filtros').innerHTML = P.GRUPOS.map(({ clave, nombre }) => {
-      const lista = P.opciones(clave, filtros, D);
-      return `<div class="grupo" role="group" aria-labelledby="g-${clave}"><h3 id="g-${clave}">${nombre}</h3>${lista.length ? `<div class="fichas">${lista.map(o => {
-        const n = P.contarOpcion(filtros, clave, o.id, D);
-        return `<button type="button" class="ficha" data-clave="${clave}" data-valor="${esc(o.id)}" aria-pressed="${(filtros[clave] || []).includes(o.id)}">${esc(o.nombre)} <span aria-label="${n} ${inmuebles(n)}">${n}</span></button>`;
-      }).join('')}</div>` : '<p>Marca comprar o arrendar para ver los precios.</p>'}</div>`;
-    }).join('');
+    for (const b of document.querySelectorAll('[data-operacion]')) b.setAttribute('aria-pressed', b.dataset.operacion === filtros.operacion);
+    for (const { clave, todos } of P.LISTAS) {
+      const lista = $(`f-${clave}`);
+      lista.innerHTML = [{ id: '', nombre: todos }, ...P.opciones(clave, filtros, D)].map(o => `<option value="${esc(o.id)}">${esc(o.nombre.replace(' millones', ' M'))}</option>`).join('');
+      lista.value = filtros[clave] || '';
+      lista.classList.toggle('puesto', Boolean(filtros[clave]));
+    }
 
-    const lista = P.filtrar(filtros, D), n = lista.length, hay = Object.keys(filtros).length > 0;
+    const lista = P.filtrar(filtros, D), n = lista.length, hay = Object.keys(filtros).length > 1;
     $('total').textContent = $('n-barra').textContent = n;
-    $('total-texto').textContent = `${inmuebles(n)} ${hay ? 'con lo que marcaste' : 'en total'}`;
+    $('total-texto').textContent = `${inmuebles(n)} para ${filtros.operacion}`;
     $('n-texto').textContent = inmuebles(n);
     $('borrar').hidden = !hay;
     $('tarjetas').hidden = $('paso').hidden = !n;
@@ -133,7 +133,7 @@
     $('tarjetas').scrollLeft = 0;
     if (!n) {
       $('vacio').innerHTML = '<p>Así exacto no tengo nada hoy. Prueba quitando algo, o escríbeme y te lo busco.</p>'
-        + P.salidas(filtros, D).map(s => `<button type="button" class="boton claro" data-quita="${s.clave}">Quitar ${esc(P.nombres(filtros, s.clave, D).join(' o '))} (${s.total})</button>`).join('')
+        + P.salidas(filtros, D).map(s => `<button type="button" class="boton claro" data-quita="${s.clave}">Quitar ${esc(s.nombre)} (${s.total})</button>`).join('')
         + `<a class="boton verde" target="_blank" rel="noopener" href="${esc(enlaceWhatsApp(P.mensajeVacio(filtros, D), D))}">Pídeme que te lo busque</a>`;
     }
     posicion();
@@ -145,21 +145,18 @@
     guardar();
   }
 
+  $('listas').innerHTML = P.LISTAS.map(l => `<label for="f-${l.clave}">${l.nombre}<select id="f-${l.clave}" data-clave="${l.clave}"></select></label>`).join('');
+  const elegir = (clave, valor) => { filtros = P.elegir(filtros, clave, valor, D); pintarPortafolio(); };
+  $('listas').addEventListener('change', e => elegir(e.target.dataset.clave, e.target.value));
   $('filtros').addEventListener('click', e => {
-    const b = e.target.closest('.ficha');
-    if (!b) return;
-    const { clave, valor } = b.dataset;
-    filtros = P.marcar(filtros, clave, valor, D);
-    pintarPortafolio();
-    const nuevo = $('filtros').querySelector(`[data-clave="${clave}"][data-valor="${CSS.escape(valor)}"]`);
-    nuevo.focus({ preventScroll: true });
-    animar(nuevo, [{ transform: 'scale(.92)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 260 });
+    const b = e.target.closest('[data-operacion]');
+    if (b && b.dataset.operacion !== filtros.operacion) elegir('operacion', b.dataset.operacion);
   });
   const verResultados = () => { irA($('resultados')); $('resultados').focus({ preventScroll: true }); };
-  $('borrar').onclick = () => { filtros = {}; pintarPortafolio(); $('resultados').focus({ preventScroll: true }); };
+  $('borrar').onclick = () => { filtros = P.limpiar({ operacion: filtros.operacion }, D); pintarPortafolio(); $('resultados').focus({ preventScroll: true }); };
   $('vacio').addEventListener('click', e => {
     const b = e.target.closest('[data-quita]');
-    if (b) { filtros = P.quitar(filtros, b.dataset.quita, D); pintarPortafolio(); verResultados(); }
+    if (b) { elegir(b.dataset.quita, ''); verResultados(); }
   });
   // Primero lleva a los filtros; si ya están a la vista, baja a los inmuebles.
   $('ver').onclick = () => ($('portafolio').getBoundingClientRect().top < innerHeight * .4 ? verResultados() : irA($('portafolio')));

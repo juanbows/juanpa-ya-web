@@ -24,18 +24,17 @@
   };
   const hola = `Hola, ${D.dueno.nombre}. `;
   const responde = (...pares) => pares.reduce((r, [c, v]) => E.responder(r, c, v, D), {});
-  const marca = (...pares) => pares.reduce((f, [c, v]) => P.marcar(f, c, v, D), {});
-  const grupos = lista => lista.reduce((todo, id) => todo.concat(todo.map(g => [...g, id])), [[]]);
+  const elige = (...pares) => pares.reduce((f, [c, v]) => P.elegir(f, c, v, D), P.limpiar({}, D));
 
-  // Todas las combinaciones posibles de filtros, incluidas las de varias marcas.
+  // Todas las combinaciones posibles de filtros.
   const todas = [];
-  const ids = (c, f = {}) => P.opciones(c, f, D).map(o => o.id);
-  for (const o of [[], ['comprar'], ['arrendar']])
-    for (const t of grupos(ids('tipo')))
-      for (const z of grupos(ids('zona')))
-        for (const r of [[], ...(o.length ? ids('presupuesto', { operacion: o }).map(x => [x]) : [])])
-          for (const h of [[], ...ids('habitaciones').map(x => [x])])
-            todas.push(P.limpiar({ operacion: o, tipo: t, zona: z, presupuesto: r, habitaciones: h }, D));
+  const ids = (c, f = { operacion: 'comprar' }) => P.opciones(c, f, D).map(o => o.id);
+  for (const operacion of ['comprar', 'arrendar'])
+    for (const tipo of ['', ...ids('tipo')])
+      for (const zona of ['', ...ids('zona')])
+        for (const presupuesto of ['', ...ids('presupuesto', { operacion })])
+          for (const habitaciones of ['', ...ids('habitaciones')])
+            todas.push(P.limpiar({ operacion, tipo, zona, presupuesto, habitaciones }, D));
 
   prueba('encuesta sin respuestas', () => igual(E.mensaje({}, D), hola + 'Quiero que me ayudes a encontrar vivienda.'));
   prueba('encuesta completa', () => igual(E.mensaje({ operacion: 'arrendar', para: 'familia', zona: 'norte', presupuesto: 'a2' }, D),
@@ -51,38 +50,36 @@
     for (const x of [null, undefined, 5, 'x', [], { operacion: 'robar', zona: '<b>' }, { presupuesto: 'c1' }]) igual(E.limpiar(x, D), {});
   });
 
-  prueba('sin filtros sale todo el portafolio', () => igual(P.contar({}, D), D.inmuebles.length));
-  prueba(`las ${todas.length} combinaciones de filtros cumplen cada marca`, () => {
+  prueba('comprar y arrendar reparten todo el portafolio', () => igual(P.contar({ operacion: 'comprar' }, D) + P.contar({ operacion: 'arrendar' }, D), D.inmuebles.length));
+  prueba(`las ${todas.length} combinaciones de filtros cumplen cada selección`, () => {
     for (const f of todas) {
-      const r = f.presupuesto && D.presupuestos[f.operacion[0]].find(o => o.id === f.presupuesto[0]);
+      const r = D.presupuestos[f.operacion].find(o => o.id === f.presupuesto);
       const salen = new Set(P.filtrar(f, D).map(i => i.id));
       for (const i of D.inmuebles) {
-        const falla = (f.operacion && f.operacion[0] !== i.operacion) || (f.tipo && f.tipo.indexOf(i.tipo) < 0) || (f.zona && f.zona.indexOf(i.zona) < 0)
-          || (r && (i.precio < r.min || i.precio >= r.max)) || (f.habitaciones && i.habitaciones < +f.habitaciones[0]);
+        const falla = f.operacion !== i.operacion || (f.tipo && f.tipo !== i.tipo) || (f.zona && f.zona !== i.zona)
+          || (r && (i.precio < r.min || i.precio >= r.max)) || (f.habitaciones && i.habitaciones < +f.habitaciones);
         if (salen.has(i.id) === Boolean(falla)) throw new Error(`${i.id} con ${JSON.stringify(f)}`);
       }
     }
   });
-  prueba('marcar dos zonas suma ambas', () =>
-    igual(P.contar(marca(['zona', 'norte'], ['zona', 'sur']), D), P.contar(marca(['zona', 'norte']), D) + P.contar(marca(['zona', 'sur']), D)));
-  prueba('marcar dos veces desmarca', () => igual(marca(['zona', 'norte'], ['zona', 'norte']), {}));
-  prueba('comprar reemplaza a arrendar y borra el precio', () => igual(marca(['operacion', 'arrendar'], ['presupuesto', 'a1'], ['operacion', 'comprar']), { operacion: ['comprar'] }));
+  prueba('elegir "todos" quita el filtro', () => igual(elige(['zona', 'norte'], ['zona', '']), { operacion: 'comprar' }));
+  prueba('pasar a arrendar borra el precio y conserva lo demás', () => igual(elige(['zona', 'sur'], ['presupuesto', 'c1'], ['operacion', 'arrendar']), { operacion: 'arrendar', zona: 'sur' }));
   prueba('los precios reparten todo sin repetir', () => {
-    for (const o of ['comprar', 'arrendar'])
-      igual(D.presupuestos[o].reduce((n, r) => n + P.contar({ operacion: [o], presupuesto: [r.id] }, D), 0), P.contar({ operacion: [o] }, D));
+    for (const operacion of ['comprar', 'arrendar'])
+      igual(D.presupuestos[operacion].reduce((n, r) => n + P.contar({ operacion, presupuesto: r.id }, D), 0), P.contar({ operacion }, D));
   });
   prueba('un precio en el límite cae en un solo rango', () => {
     const uno = { ...D, inmuebles: [{ ...D.inmuebles[0], precio: 250e6 }] };
-    igual(D.presupuestos.comprar.map(r => P.contar({ operacion: ['comprar'], presupuesto: [r.id] }, uno)), [0, 1, 0]);
+    igual(D.presupuestos.comprar.map(r => P.contar({ operacion: 'comprar', presupuesto: r.id }, uno)), [0, 1, 0]);
   });
   prueba('el portafolio ignora valores desconocidos', () => {
-    for (const x of [null, undefined, 5, 'x', [], { zona: 'norte' }, { tipo: ['castillo'] }, { presupuesto: ['c1'] }]) igual(P.limpiar(x, D), {});
+    for (const x of [null, undefined, 5, 'x', [], { zona: ['norte'] }, { tipo: 'castillo' }, { operacion: ['arrendar'], presupuesto: 'a1' }]) igual(P.limpiar(x, D), { operacion: 'comprar' });
   });
   prueba('las salidas cumplen el número que prometen', () => {
-    for (const f of todas) if (!P.contar(f, D)) for (const s of P.salidas(f, D)) igual(P.contar(P.quitar(f, s.clave, D), D), s.total);
+    for (const f of todas) if (!P.contar(f, D)) for (const s of P.salidas(f, D)) igual(P.contar(P.elegir(f, s.clave, '', D), D), s.total);
   });
-  prueba('mensaje cuando no hay resultados', () => igual(P.mensajeVacio({ operacion: ['comprar'], tipo: ['casa', 'finca'], zona: ['sur'], presupuesto: ['c3'], habitaciones: ['4'] }, D),
-    hola + 'No encontré en el portafolio lo que busco: comprar, casa o finca, zona Sur, más de 450 millones, 4 o más habitaciones. ¿Me ayudas a buscarlo?'));
+  prueba('mensaje cuando no hay resultados', () => igual(P.mensajeVacio({ operacion: 'comprar', tipo: 'finca', zona: 'sur', presupuesto: 'c3', habitaciones: '4' }, D),
+    hola + 'No encontré en el portafolio lo que busco: comprar, finca, zona Sur, más de 450 millones, 4 o más habitaciones. ¿Me ayudas a buscarlo?'));
   prueba('mensaje de un inmueble lleva su código', () => { if (!P.mensajeInmueble(D.inmuebles[0], D).includes(D.inmuebles[0].id)) throw new Error('falta'); });
   prueba('enlace con y sin número', () => {
     igual(enlaceWhatsApp('¿a & b?', { dueno: { whatsapp: '' } }), 'https://wa.me/?text=%C2%BFa%20%26%20b%3F');

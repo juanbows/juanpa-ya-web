@@ -13,7 +13,8 @@
 >   entrada animada: el dueño aparece en su panel, justo después.
 > - La encuesta ya no filtra inmuebles: solo arma el mensaje de WhatsApp, y su botón está ahí y no en
 >   el panel del dueño.
-> - El portafolio tiene filtros propios y a la vista: operación, tipo, zona, precio y habitaciones.
+> - El portafolio tiene filtros propios y habituales: pestañas Comprar / Arrendar y listas
+>   desplegables de tipo, zona, precio y habitaciones.
 > - El título lleva letras en capas y su palabra cambia en bucle; el barrio se mueve al bajar.
 > - El carrito avanza por la barra inferior a medida que se baja.
 

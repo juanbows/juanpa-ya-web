@@ -71,8 +71,13 @@
 
   <section class="portafolio" id="portafolio" aria-labelledby="portafolio-t">
     <h2 id="portafolio-t">Portafolio disponible</h2>
-    <p class="apoyo">Marca lo que te interesa y mira qué hay.</p>
-    <div id="filtros"></div>
+    <form id="filtros" class="filtros" onsubmit="return false">
+      <div class="pestanas" role="group" aria-label="Qué quieres hacer">
+        <button type="button" data-operacion="comprar">Comprar</button>
+        <button type="button" data-operacion="arrendar">Arrendar</button>
+      </div>
+      <div class="listas" id="listas"></div>
+    </form>
     <div class="cuenta" id="resultados" tabindex="-1">
       <p role="status"><strong id="total"></strong> <span id="total-texto"></span></p>
       <button type="button" class="todo" id="borrar">Borrar filtros</button>
