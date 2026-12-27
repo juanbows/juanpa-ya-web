@@ -9,12 +9,13 @@
 > **Cambios pedidos tras ver la primera versión (2026-12-27)**. Prevalecen sobre lo que sigue y sobre
 > los demás documentos de esta carpeta:
 >
-> - La escena del logo queda aprobada y no se modifica.
+> - El logo va original y pequeño en un encabezado normal, sin personas ni escena. Reemplaza la
+>   entrada animada: el dueño aparece en su panel, justo después.
 > - La encuesta ya no filtra inmuebles: solo arma el mensaje de WhatsApp, y su botón está ahí y no en
 >   el panel del dueño.
 > - El portafolio tiene filtros propios y a la vista: operación, tipo, zona, precio y habitaciones.
 > - El título lleva letras en capas y el barrio se mueve al bajar.
-> - El carrito de la barra es igual al de la escena.
+> - El carrito avanza por la barra inferior a medida que se baja.
 
 **Input**: User description: "Página de inicio solo para móvil con datos de ejemplo: entrada animada con el dueño visible, filtro por toques con conteo en vivo, panel del dueño, tarjetas de inmuebles y barra fija de WhatsApp."
 

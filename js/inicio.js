@@ -23,8 +23,6 @@
   /* ---------- Dueño ---------- */
   for (const el of document.querySelectorAll('[data-ejemplo]')) el.hidden = !D.ejemplo;
   for (const el of document.querySelectorAll('[data-dueno]')) el.textContent = D.dueno[el.dataset.dueno];
-  for (const el of document.querySelectorAll('[data-foto]')) el.src = D.dueno.foto;
-  $('foto-escena').setAttribute('href', D.dueno.foto);
   $('foto-panel').src = D.dueno.foto;
   $('foto-panel').alt = D.dueno.fotoAlt;
   $('exp-cifra').textContent = D.dueno.experiencia.cifra;
@@ -187,40 +185,12 @@
   $('antes').onclick = () => mover(-1);
   $('despues').onclick = () => mover(1);
 
-  /* ---------- Entrada: el carro recorre el arco ---------- */
-  const carro = $('carro'), ruedas = [...carro.querySelectorAll('.rueda')], META = .74;
-  // El carrito de abajo es una copia exacta del de arriba.
-  const copia = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  copia.append(...[...carro.children].map(c => c.cloneNode(true)));
-  $('carrito').append(copia);
-  const ruedasAbajo = [...copia.querySelectorAll('.rueda')];
-  const girar = (lista, grados) => lista.forEach((r, i) => r.setAttribute('transform', `translate(${i ? 19 : -19} -7) rotate(${grados})`));
-
-  // Misma curva que el borde superior del arco rojo de la escena.
-  function ponerCarro(t) {
-    const x = -6 + 402 * t, y = 330 - 248 * t * (1 - t), giro = Math.atan2(248 * (2 * t - 1), 402) * 180 / Math.PI;
-    carro.setAttribute('transform', `translate(${x} ${y}) rotate(${giro})`);
-    girar(ruedas, (x + 40) * 8);
-  }
-  if (!calma.matches) {
-    const DURA = 2600;
-    let inicio = null;
-    ponerCarro(-.12);
-    const rodar = ahora => {
-      inicio ??= ahora;
-      const p = calma.matches ? 1 : Math.min(1, (ahora - inicio) / DURA);
-      ponerCarro(-.12 + (META + .12) * (1 - (1 - p) ** 3));
-      if (p < 1) requestAnimationFrame(rodar);
-      else animar($('techo'), [{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
-    };
-    requestAnimationFrame(rodar);
-  }
-
   /* ---------- Título: letras en capas y palabra que cambia ---------- */
   const palabra = $('palabra');
   function escribir(texto) {
     palabra.innerHTML = [...texto].map(l => `<span class="letra" data-t="${esc(l)}">${esc(l)}</span>`).join('');
-    palabra.style.fontSize = '';
+    palabra.style.fontSize = palabra.style.height = '';
+    palabra.style.height = `${palabra.offsetHeight}px`; // el alto no cambia aunque la palabra sea larga
     const ancho = [...palabra.children].reduce((n, l) => n + l.offsetWidth, 0), cabe = palabra.clientWidth - 8;
     if (ancho > cabe) palabra.style.fontSize = `${parseFloat(getComputedStyle(palabra).fontSize) * cabe / ancho}px`;
   }
@@ -236,13 +206,14 @@
   /* ---------- Movimiento al bajar ---------- */
   $('barrio').innerHTML = G.barrio('#eaf5df', '#fff', 3) + G.barrio('#bfe0a0', '#eaf5df', 7) + G.barrio('#74bc36', '#fff3b8', 0);
   const capas = [...$('barrio').children], titulo = document.querySelector('.saludo h1');
+  const carrito = $('carrito').querySelector('g'), ruedas = [...carrito.querySelectorAll('.rueda')];
   let pendiente = false, antesY = scrollY, sentido = 1;
   function alBajar() {
     pendiente = false;
     const y = Math.max(0, scrollY), alto = document.documentElement.scrollHeight - innerHeight;
 
     if (!calma.matches && y < innerHeight * 1.5) {
-      titulo.style.setProperty('--p', 2.5 + Math.min(3.5, y * .014));
+      titulo.style.setProperty('--p', 2 + Math.min(3, y * .014));
       const corre = Math.min(y, 760);
       capas[0].style.transform = `translate(${corre * -.08}px, ${corre * .05}px)`;
       capas[1].style.transform = `translate(${corre * -.22}px, ${corre * .02}px)`;
@@ -250,14 +221,13 @@
     }
 
     // El carrito sube y baja el puente rojo a medida que avanza la página.
-    const ancho = document.body.clientWidth, entra = Math.min(1, y / 180);
-    // Arriba del todo espera fuera de la pantalla para no tapar los botones.
-    const t = -.12 + .21 * entra + .77 * (alto > 0 ? Math.min(1, y / alto) : 0);
+    const ancho = document.body.clientWidth, t = .1 + .76 * (alto > 0 ? Math.min(1, y / alto) : 0);
     const alturaVia = 18.500 - 56 * t * (1 - t), giro = Math.atan2(56 * (2 * t - 1), ancho) * 180 / Math.PI;
     $('carrito').style.transform = `translate(${t * ancho - 32}px, ${alturaVia - 32}px) rotate(${giro}deg)`;
     if (Math.abs(y - antesY) > 2) { sentido = y > antesY ? 1 : -1; antesY = y; }
-    copia.style.transform = `scaleX(${sentido})`;
-    girar(ruedasAbajo, calma.matches ? 0 : y * 1.2 * sentido);
+    carrito.style.transform = `scaleX(${sentido})`;
+    const grados = calma.matches ? 0 : y * 1.2 * sentido;
+    ruedas.forEach((r, i) => r.setAttribute('transform', `translate(${i ? 19 : -19} -7) rotate(${grados})`));
   }
   const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(alBajar); } };
   addEventListener('scroll', pedir, { passive: true });
@@ -273,6 +243,10 @@
     }, { threshold: .15 });
     document.querySelectorAll('.retrato, #servicios > div, .borrador').forEach(el => mira.observe(el));
   }
+
+  $('menu').addEventListener('click', e => { if (e.target.closest('a')) $('menu').open = false; });
+  document.addEventListener('click', e => { if (!$('menu').contains(e.target)) $('menu').open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').open) { $('menu').open = false; $('menu').querySelector('summary').focus(); } });
 
   pintarEncuesta();
   pintarPortafolio();
